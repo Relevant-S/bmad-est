@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "validate"
+when = "Record delivered actuals, calibrate the cost model, or report estimate accuracy"
+not_when = "Judgement changes to a coefficient (Nadia's curate path)"
+writes = "_bmad/memory/est/ledger, cost-model.json (approved changes only), calibration-log.md; {output_folder}/calibration/<date>/"
+after = ["est-agent-estimator"]

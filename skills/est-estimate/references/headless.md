@@ -25,10 +25,10 @@ The conservative choice is always the one that keeps the decision visible.
 
 ## Logging every assumption
 
-For each default taken, append one entry through `{project-root}/_bmad/scripts/memlog.py`:
+For each default taken, append one entry through `{project-root}/_bmad/est/scripts/memlog.py`:
 
 ```
-uv run {project-root}/_bmad/scripts/memlog.py append --path {workspace}/.memlog.md \
+uv run {project-root}/_bmad/est/scripts/memlog.py append --path {workspace}/.memlog.md \
   --type assumption --text "<what was assumed, and what would have been asked>"
 ```
 

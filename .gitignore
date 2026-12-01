@@ -1,7 +1,18 @@
 .serena
 .claude
 node_modules
-_bmad-output
+.playwright-mcp
+
+# Python bytecode
 __pycache__/
 *.py[cod]
-.playwright-mcp
+
+# A BMad install and its output belong to the project that installs this module, never to the
+# module's own repository. The v6 snapshot that used to sit here carried a personal
+# config.user.toml.
+_bmad/
+_bmad-output/
+
+# Skill-builder working files, kept under docs/skill-history/ when worth keeping
+skills/**/.analysis/
+skills/**/.memlog.md

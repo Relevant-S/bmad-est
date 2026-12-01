@@ -1,0 +1,98 @@
+[bmod]
+code = "est"
+version = "2.0.0"
+update_source = "github:Relevant-S/bmad-est/skills"
+changelog_url = "https://github.com/Relevant-S/bmad-est/releases"
+skills = [
+  "est-setup",
+  "est-scope-extract",
+  "est-architect",
+  "est-estimate",
+  "est-plan",
+  "est-calibrate",
+  "est-agent-estimator",
+]
+required_skills = [{ skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+# Shared by the est skills. `bmad setup` copies them to _bmad/est/scripts/, where the skills call
+# `uv run {project-root}/_bmad/est/scripts/<script>`; the outputs manifest sits beside its checker.
+# memlog.py is BMad's own append-only log tool, which v7 no longer ships in _bmad/scripts/.
+scripts = ["scripts/check-outputs.py", "scripts/module-outputs.yaml", "scripts/memlog.py"]
+pre_install_message = ""
+post_install_message = """
+The Delivery Estimator is configured. One step remains before the first estimate: run `est-setup` once. It seeds the cost model, architecture model and company profile into _bmad/memory/est/ (never overwriting them), and installs and proves the pinned diagram renderer, which needs Node 22.12+ and a Chromium-family browser.
+
+Then point est-scope-extract at whatever the client sent, in any format or language, and est-estimate prices it with a range whose width comes from how much the input actually said, so a thin brief cannot produce a confident number.
+
+Three things worth doing early:
+- Run the company-profile interview: ask Nadia (est-agent-estimator). Until it is answered, estimates default the team shape, stack, QA platform and engagement model.
+- Answer _bmad/memory/est/architecture-preferences.md. Until then est-architect reports team-fit as null rather than inventing a score.
+- Record delivery_hours, scope_delivered and excluded_hours as projects close. The seed is fitted to delivered projects, not yours; nothing else in the module compounds until your own actuals exist.
+"""
+tour_highlights = [
+  { skills = ["est-scope-extract"], text = "**Traceable Scope from Any Input** — an RFP, SOW, PRD, call transcript or backlog workbook, in any language, becomes a Feature Inventory where every line cites the client's own sentence" },
+  { skills = ["est-architect"], text = "**Architecture Before Price** — a scored stack, a build/adopt/buy call per capability, a platform set, an infrastructure diagram, and a run-cost breakdown that cites each vendor's pricing page" },
+  { skills = ["est-estimate"], text = "**Ranged, Role-Split Estimates** — hours by BMad phase and role, with band width computed from input completeness; quick, presale and delivery depths" },
+  { skills = ["est-plan"], text = "**Staffed Delivery Options** — who runs in parallel, when a second developer pays for itself, and what each schedule costs, each with its own Gantt" },
+  { skills = ["est-calibrate"], text = "**Calibration Against Actuals** — delivered hours become backtested, human-approved, reversible changes to the cost model" },
+  { skills = ["est-agent-estimator"], text = "**Nadia, the Delivery Estimator** — explains any number down to the source sentence, defends it under pushback, and re-prices what-ifs and budget cuts through the engine, never by hand arithmetic" },
+]
+
+# Asked by `bmad setup est`. Skills read each answer as modules.est.<key> through
+# _bmad/scripts/resolve_config.py. Every answer arrives as a string; settings that need a
+# boolean or a number live in [bmod.config_defaults] below, where they keep their type.
+
+[[bmod.config_questions]]
+key = "est_output_folder"
+prompt = "Where should estimates be written? One folder per project, holding the inventory, the estimate and its sources."
+default = "{project-root}/_bmad-output/estimates"
+
+[[bmod.config_questions]]
+key = "est_default_fidelity"
+prompt = "Default estimate depth when none is given: quick | presale | delivery. quick = a go/no-go in minutes with no ledger entry; presale = the client-facing estimate (recommended); delivery = scope inside a running project, team shape required."
+default = "presale"
+
+[[bmod.config_questions]]
+key = "est_default_team_profile"
+prompt = "Team seniority assumed when nobody knows who will do the work (the normal case at presale): senior-heavy | balanced | junior-heavy. It moves specification, review and rework hours, not build."
+default = "balanced"
+
+[[bmod.config_questions]]
+key = "est_house_platform"
+prompt = "Platforms your company already runs, comma-separated, blank for none (e.g. aws,vercel). est-architect gives them a small tiebreak bonus on team fit and operations. A weight, never a gate: it cannot make a non-viable platform set viable, and when it decides a close call the report says so."
+default = "aws"
+
+# A comma string rather than a list on purpose: the config resolver appends arrays across layers
+# rather than replacing them, so a list here would concatenate with an override layer's copy and
+# render every format twice.
+[[bmod.config_questions]]
+key = "est_output_formats"
+prompt = "Formats rendered by default, comma-separated from md,csv,xlsx,html,brief. md = the written estimate and inventory pages; csv = line items for sales; xlsx = Stories and Tasks tabs hyperlinked both ways (openpyxl, provisioned by uv run); html = interactive report that recomputes the range as features are unticked; brief = estimate-brief.json, which Nadia loads."
+default = "md,csv,xlsx,html,brief"
+
+[[bmod.config_questions]]
+key = "est_roles"
+prompt = "Roles to split hours across, comma-separated. No PM: the architect absorbs PM work during planning and appears only on project-level components, never on individual stories."
+default = "architect,dev,devops,qa,ba,ux"
+
+[[bmod.config_questions]]
+key = "est_chromium_path"
+prompt = "Chromium executable for diagram rendering, blank to auto-detect (on macOS usually /Applications/Google Chrome.app/Contents/MacOS/Google Chrome). Machine-specific, so it is saved to your personal, uncommitted config."
+default = ""
+scope = "user"
+
+# Seeded silently on `bmad setup est` and never asked; change them in _bmad/custom/config.toml.
+[bmod.config_defaults]
+# The human-only comparison in client-facing renders. An internal sanity check against pre-BMad
+# intuition and the weakest number in any render, so off for client output.
+est_show_manual_baseline = false
+# Derived calendar duration beside hours: always secondary, always with the team shape it assumed.
+est_report_calendar_duration = true
+# Delivered projects before est-calibrate treats a pattern as more than a weak signal. Lower is
+# not braver, it is noisier.
+est_min_calibration_samples = 3
+# Working days per sprint, for delivery-mode capacity fitting.
+est_sprint_length_days = 10
+# The infrastructure diagram renderer: Eraser's MIT-licensed CLI, pinned and installed by est-setup.
+est_diagram_renderer = "eraser"
+# A git URL or path holding a shared, portable cost model; blank runs self-contained.
+est_knowledge_pack_source = ""

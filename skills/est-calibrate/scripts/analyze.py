@@ -118,8 +118,10 @@ def outliers(values, threshold=3.0):
 def configured_min_samples(project_root, fallback=3):
     """The threshold the operator actually set.
 
-    est-setup collects `est_min_calibration_samples` and describes it as how many delivered
-    projects it takes before a pattern counts as more than a weak signal. Nothing read it, so
+    `bmad setup est` seeds `est_min_calibration_samples` as a typed config default: how many
+    delivered projects it takes before a pattern counts as more than a weak signal. It is
+    coerced with int() below because an override layer may still hold it as a string. Once
+    nothing read it, so
     the number in the config file was decoration and the real threshold was a default in this
     argparse line — a setting that does nothing is worse than one that is absent, because it
     tells the operator they have made a choice.

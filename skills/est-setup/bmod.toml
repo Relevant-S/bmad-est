@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "anytime"
+when = "Once after `bmad setup est`: seed _bmad/memory/est/, prove the diagram renderer"
+not_when = "Changing est settings (`bmad setup est` owns them)"
+writes = "_bmad/memory/est/ (seeded only if absent), {est_output_folder}/"
+after = ["est-scope-extract"]

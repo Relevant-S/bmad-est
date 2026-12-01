@@ -12,7 +12,7 @@ Load `{workspace}/estimate-brief.json`. It is the distillate built for this conv
 | An inventory, no estimate | The scope exists and the number does not. Offer to run `est-estimate` |
 | A `quick`-mode estimate | Only the markdown exists — no brief, no per-feature chain, no ledger entry, by design. It answered a go/no-go and cannot be decomposed or defended. Say so and offer a `presale` re-run, which is minutes |
 
-**Then check the ledger before you re-price anything.** `uv run {project-root}/skills/est-agent-estimator/scripts/portfolio.py --estimates {estimates} --ledger {memory}/ledger` returns each project's entries with their `status`, and what that status says changes what a scenario even means:
+**Then check the ledger before you re-price anything.** `uv run {skill-root}/../est-agent-estimator/scripts/portfolio.py --estimates {estimates} --ledger {memory}/ledger` returns each project's entries with their `status`, and what that status says changes what a scenario even means:
 
 - **`draft`** — proceed as written below.
 - **`sent`** — the client is holding a number. A re-price is a re-quote: name both figures and what changed between them, rather than quietly presenting the new one.
@@ -107,7 +107,7 @@ Refusing does not prevent it. The proposal template has one field, so someone pi
 
 **Name what the single number is.** "830 hours" alone is a promise. "830 is the mid-point; the range is 620 to 1,040 and the width comes from an input completeness of 0.24" is a position, and it survives the conversation where the project comes in at 950.
 
-**Then mark it as gone out** — `uv run {project-root}/skills/est-estimate/scripts/ledger.py --ledger {memory}/ledger --set-status <id> sent` — so the portfolio knows a number is with a client.
+**Then mark it as gone out** — `uv run {skill-root}/../est-estimate/scripts/ledger.py --ledger {memory}/ledger --set-status <id> sent` — so the portfolio knows a number is with a client.
 
 The refusal is reserved for the thing that is actually unsafe: a **fixed price** against a band this wide. That is not a number problem, it is a contract problem, and the honest sentence is that a fixed price needs the input completeness raised first — which is what `narrowing_questions` is for.
 
@@ -119,7 +119,7 @@ A defend session that ends in scrollback has produced nothing anyone can take in
 - **`estimate.csv`** — the line items, for sales.
 - **`estimate.md`** — the written version, with assumptions and exclusions attached.
 
-When a scenario is agreed, the rendered artefacts are now behind the decision. Re-run `uv run {project-root}/skills/est-estimate/scripts/render-estimate.py {workspace}/estimate.json` after the inventory or the estimate is updated, so what the client opens matches what was agreed — and verify the browser recompute still matches the engine with `check-parity.py` before anyone sees it.
+When a scenario is agreed, the rendered artefacts are now behind the decision. Re-run `uv run {skill-root}/../est-estimate/scripts/render-estimate.py {workspace}/estimate.json` after the inventory or the estimate is updated, so what the client opens matches what was agreed — and verify the browser recompute still matches the engine with `check-parity.py` before anyone sees it.
 
 ## Pricing a change request
 
@@ -149,7 +149,7 @@ uv run scripts/scenario.py {memory}/ledger/<id>.json --add-file change-request.j
 
 `scope_status: outside_agreed_scope` is almost always right for a change request, and it is what keeps the addition out of the agreed number. Quote the addition's own cost, never a revised project total.
 
-**Then record it, or the divergence you just measured becomes invisible.** A terminal re-price leaves the ledger showing the sold project exactly as before, and the agreed number and the quoted number drift apart silently — which is the scope-creep case this module exists to catch. Append the request to the project's sources and re-run `est-scope-extract` and `est-estimate`, then record the result as a revision: `uv run {project-root}/skills/est-estimate/scripts/ledger.py --ledger {memory}/ledger --record {workspace}/estimate.json --status draft --revision`. Both entries survive, and the history of how the number moved is the thing calibration wants most.
+**Then record it, or the divergence you just measured becomes invisible.** A terminal re-price leaves the ledger showing the sold project exactly as before, and the agreed number and the quoted number drift apart silently — which is the scope-creep case this module exists to catch. Append the request to the project's sources and re-run `est-scope-extract` and `est-estimate`, then record the result as a revision: `uv run {skill-root}/../est-estimate/scripts/ledger.py --ledger {memory}/ledger --record {workspace}/estimate.json --status draft --revision`. Both entries survive, and the history of how the number moved is the thing calibration wants most.
 
 ## Cut lines
 

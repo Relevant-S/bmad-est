@@ -19,7 +19,7 @@ Append their own words as they say them, in blocks with headings you can cite. *
 When the conversation is done, register it the way every other source is registered — by running the converter over it, not by writing the manifest by hand:
 
 ```
-uv run {project-root}/skills/est-scope-extract/scripts/convert-input.py {workspace}/normalized/conversation.md \
+uv run {skill-root}/../est-scope-extract/scripts/convert-input.py {workspace}/normalized/conversation.md \
   --out-dir {workspace}/normalized -o {workspace}/normalized/manifest.json
 ```
 

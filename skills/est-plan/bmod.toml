@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "plan"
+when = "Priced estimate to staffed delivery options: team, headcount, deadline, Gantt"
+not_when = "Quick-mode estimates (no dependency graph); sprint execution (method)"
+writes = "{est_output_folder}/<project>/plan.json, plan.md; Gantt and Options tabs in estimate.xlsx"
+after = ["est-calibrate"]

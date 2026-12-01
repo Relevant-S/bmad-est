@@ -16,7 +16,7 @@ This skill compares what projects were estimated at against what they actually c
 - Bare paths and `{skill-root}` (e.g. `references/reading-the-numbers.md`) resolve from this skill's installed directory.
 - `{project-root}` → the project working directory.
 - `{memory}` → `{project-root}/_bmad/memory/est/`, holding `cost-model.json`, `ledger/`, `calibration-log.md` and `comparables.md`.
-- `{output_folder}` → `core.output_folder` via `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}`, defaulting to `{project-root}/_bmad-output`. Config is TOML here, so reading `config.yaml` finds nothing and defaults silently.
+- `{output_folder}` → `core.output_folder` via `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}`, defaulting to `{project-root}/_bmad-output`.
 - `{workspace}` → `{output_folder}/calibration/{date}/`, holding `analysis.json`, `backtest.json`, the reports and `.memlog.md`. One folder per calibration run, because a run is a decision record and the previous one should still be readable. Deliberately outside the estimates tree (`modules.est.est_output_folder`), which holds one folder per project: a calibration is portfolio-wide, and parking it there makes it read as a project that was never scoped.
 
 ## The bar
@@ -40,7 +40,7 @@ The second bar is restraint. **Most runs should propose nothing** — report the
 
 **Check the module memory exists.** `{memory}/cost-model.json` is seeded by `est-estimate` on its first run; if it is absent, nothing has been estimated yet and there is nothing to calibrate — say so and point at `est-estimate` rather than reporting a file error. An absent or empty `{memory}/ledger/` is different and legitimate: that is readiness.
 
-**Open the workspace and check for an unfinished run.** Create `{workspace}` and init its memlog (`uv run {project-root}/_bmad/scripts/memlog.py init --path {workspace}/.memlog.md`). If a recent calibration folder already holds an `analysis.json` with proposals nobody finished deciding, read its memlog once and offer to resume rather than re-deriving the batch.
+**Open the workspace and check for an unfinished run.** Create `{workspace}` and init its memlog (`uv run {project-root}/_bmad/est/scripts/memlog.py init --path {workspace}/.memlog.md`). If a recent calibration folder already holds an `analysis.json` with proposals nobody finished deciding, read its memlog once and offer to resume rather than re-deriving the batch.
 
 **Attach actuals as projects close.** `uv run scripts/ingest-actuals.py --entry {memory}/ledger/<id>.json --from-export <time-export.csv> --scope as_estimated --source "<where it came from>"` — or `--total <hours>` when no export exists (`--help` for the interface). Three fields decide whether a project can be compared at all: `--scope`, because an estimate for ten features versus actuals for seven delivered ones is not evidence; `--exclude-hours` with its reason, because time sheets are full of waiting that is not delivery effort; and `--confidence`, because a PM's recollection should not move a coefficient as hard as a time-tracking export. `assets/actuals.schema.json` is the contract — what each field means, and what each granularity level unlocks — and the script validates against it before writing.
 
@@ -58,7 +58,7 @@ The second bar is restraint. **Most runs should propose nothing** — report the
 
 **Apply only what was accepted.** `uv run scripts/apply.py --analysis {workspace}/analysis.json --backtest {workspace}/backtest.json --cost-model {memory}/cost-model.json --calibration-log {memory}/calibration-log.md --accept P2 P4 --approved-by "<name and role>"`. It backs up the model, writes the provenance into each changed coefficient's own `why`, and appends a log entry naming every ledger entry the change came from.
 
-**Then report and record.** `uv run scripts/render-report.py {workspace}/analysis.json --backtest {workspace}/backtest.json --out-dir {workspace}`. It also writes `accuracy-brief.json`, the small stable distillate `est-agent-estimator` loads to answer "how accurate are our estimates?" without parsing a report written for a person. Append the delivered projects to `{memory}/comparables.md` as anchors for future estimates — project, scope shape, estimate, actual — and log an `assumption` entry in the memlog for anything you had to infer. Finish with `uv run {skill-root}/../est-setup/scripts/check-outputs.py --skill est-calibrate --workspace {workspace}`.
+**Then report and record.** `uv run scripts/render-report.py {workspace}/analysis.json --backtest {workspace}/backtest.json --out-dir {workspace}`. It also writes `accuracy-brief.json`, the small stable distillate `est-agent-estimator` loads to answer "how accurate are our estimates?" without parsing a report written for a person. Append the delivered projects to `{memory}/comparables.md` as anchors for future estimates — project, scope shape, estimate, actual — and log an `assumption` entry in the memlog for anything you had to infer. Finish with `uv run {project-root}/_bmad/est/scripts/check-outputs.py --skill est-calibrate --workspace {workspace}`.
 
 ## Anchoring on a single delivered project
 

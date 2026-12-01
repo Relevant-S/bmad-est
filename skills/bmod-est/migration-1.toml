@@ -1,0 +1,66 @@
+# The est module's first migration, 1.x (BMad v6 module format) to 2.0.0 (BMad v7 record).
+# `bmad migrate` runs a module's `migration-<n>.toml` files in `<n>` order.
+
+[migration]
+module = "est"
+from = "1.0.0"
+to = "2.0.0"
+title = "Hand est settings from the v6 custom layer to bmad setup, and clear v6 registration traces"
+summary = "The 1.x est-setup wrote every est setting into `_bmad/custom/config.toml`, which overrides the answers `bmad setup est` now writes to `_bmad/config.toml`, and registered rows in `_bmad/_config/bmad-help.csv`. This moves or deletes the overriding keys, routes personal ones to the user file, and clears the stale help catalogue. Module memory under `_bmad/memory/est/` is not touched."
+
+# Read-only signals. Any one of them makes this migration worth offering.
+detect = """
+- A `[modules.est]` table in `_bmad/custom/config.toml` holding any of: `est_output_folder`, `est_default_fidelity`, `est_default_team_profile`, `est_output_formats`, `est_show_manual_baseline`, `est_report_calendar_duration`, `est_roles`, `est_house_platform`, `est_diagram_renderer`, `est_chromium_path`, `est_min_calibration_samples`, `est_sprint_length_days`, `est_knowledge_pack_source`. The v6 est-setup wrote all of them there; a team that set one there deliberately after 2.0.0 is not a signal, so ask when only one or two keys are present. In `_bmad/custom/config.user.toml`, `est_chromium_path` is NOT a signal: that is where v7 keeps the personal answer too; any other est key there is.
+- Rows whose `module` column is `BMad Delivery Estimator` in `_bmad/_config/bmad-help.csv`.
+- A Claude Code plugin copy of the est skills (a `bmad-est` plugin under `~/.claude/plugins/`) alongside, or instead of, copies under a skills folder.
+It does not apply when the custom layers hold no est key beyond `est_chromium_path` in `_bmad/custom/config.user.toml` and overrides the team chose after 2.0.0, and `_bmad/_config/` is gone: the project is already on 2.0.0.
+"""
+
+precautions = """
+- Nothing changes before the plan is approved. The only write before approval is the backup.
+- Never touch `_bmad/memory/est/`: the cost model, ledger, company profile and calibration log are the company's own and carry over unchanged.
+- Never edit `_bmad/config.toml` by hand; `bmad setup` owns it. Answers are changed by re-running `bmad setup est` with them.
+- Keys outside `[modules.est]` in the custom files belong to other modules or to the team; leave them.
+"""
+
+guide = """
+## Sequence
+
+1. Back up: copy `_bmad/custom/` and, when present, `_bmad/_config/` to `<project-root>/.est-v2-migration-backup-<datetime>/` (`YYYYMMDD-HHMM`), with a `.gitignore` there holding `*`.
+2. Inventory: list `_bmad/memory/est/` with sizes and mtimes, for the checklist. Read `[modules.est]` from `_bmad/custom/config.toml` and `_bmad/custom/config.user.toml`, and from the resolved config (`uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root} -k modules.est`). List each key with its custom value, the value `bmad setup est` recorded in `_bmad/config.toml`, and whether they differ. `est_chromium_path` in `_bmad/custom/config.user.toml` is already where v7 keeps it; list it as staying.
+3. Ask, in one round, per key that differs: keep the old value (it becomes the `bmad setup est` answer) or take the v7 answer. Default: keep the old value, since it is what the team has been estimating on. Keys that match need no question; they are simply deleted from the custom layer.
+4. Write the plan into the report you will give (no plan file is needed): every key, its decision, the file each value ends in, and the help-catalogue and plugin findings. Wait for approval.
+5. Apply the custom-layer decisions ("Settings").
+6. Clear the v6 registration ("Help catalogue").
+7. Point at the plugin copy if one was found ("Plugin copy").
+8. Run every `checklist` item and report.
+
+## Settings
+
+For each key kept from the custom layer: the value becomes an answer. Write a `.bmad-help-setup-modules.toml` as `references/setup.md` of the `bmad` skill describes (`[modules."est"]`, the key quoted, the value as a TOML basic string, keeping the literal `{project-root}` token) and run `bmad setup est` with `--module-answers`, so `bmad setup` writes it where it belongs: every team question to `_bmad/config.toml`, and `est_chromium_path` (scope `user`) to `_bmad/custom/config.user.toml`, where a v6 value already sits and simply stays.
+
+`est_show_manual_baseline`, `est_report_calendar_duration`, `est_min_calibration_samples`, `est_sprint_length_days`, `est_diagram_renderer` and `est_knowledge_pack_source` are not questions in 2.0.0; `bmad setup` seeds them as typed defaults. A value that differs from the default stays an override: leave it in `_bmad/custom/config.toml` under `[modules.est]`, which is the documented place for it, with its type preserved (a boolean stays a boolean, a number a number).
+
+Then delete from `[modules.est]` in `_bmad/custom/config.toml` every key that is now an answer, and from `_bmad/custom/config.user.toml` every est key except `est_chromium_path`. Remove a `[modules.est]` table left empty, and a `[modules]` table left empty after it. Leave the files themselves.
+
+## Help catalogue
+
+v7 reads help from the `bmod-est` record, never from `_bmad/_config/bmad-help.csv`. When `_bmad/_config/` still exists, it is a v6 leftover of every module, not only est: run the `bmad` skill's v6 cleanup (`uv run {bmad-skill-root}/scripts/migrate_v6.py --project-root {project-root} --skill {bmad-skill-root} --clean`, offered by `bmad setup`), which backs up `_bmad/` and removes `_config/bmad-help.csv` with the other installer traces. Do not edit the CSV row by row.
+
+## Plugin copy
+
+A `bmad-est` Claude Code plugin is not a 2.0.0 channel: BMad v7 does not discover plugin skill folders, so `bmad setup est` cannot see it, and a second copy of a skill shadows or is shadowed by the other. Tell the user to uninstall it (`claude plugin uninstall bmad-est@bmad-est`) after `npx skills add Relevant-S/bmad-est --skill '*'`. Do not delete plugin folders yourself.
+
+## Report
+
+Name the backup and say it is the user's to delete. List what moved, what stayed as an override and why, and what was removed. Next: run `est-setup` once (it is idempotent and keeps every seeded file), then carry on with `est-scope-extract`.
+"""
+
+checklist = [
+  "`uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root} -k modules.est` shows every est key with the value the user chose, and `est_chromium_path`, when set, comes from `_bmad/custom/config.user.toml`.",
+  "`_bmad/custom/config.toml` holds under `[modules.est]` only defaults the user overrides on purpose, with their types intact; `_bmad/custom/config.user.toml` holds no est key other than `est_chromium_path`.",
+  "`_bmad/_config/bmad-help.csv` no longer exists, or the report says the user declined the v6 cleanup.",
+  "No file under `_bmad/memory/est/` was created, changed or removed by the migration (compare its listing with sizes and mtimes taken at the inventory step).",
+  "The backup folder exists, holds what it should, and no commit includes it.",
+  "The `bmad` skill's knowledge digest lists the est routes and topics with no `routing` or `document` problems.",
+]

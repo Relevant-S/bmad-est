@@ -1,0 +1,11 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+persona = "Nadia, Delivery Estimator"
+phase = "anytime"
+when = "Explain, defend or re-price an estimate; what-if, budget cut, deal triage; company-profile interview"
+not_when = "Unattended batches (est-scope-extract / est-estimate -H)"
+writes = "scenario re-prices, cut lines, _bmad/memory/est/company-profile.md, comparables.md"
+after = ["est-estimate", "est-plan"]

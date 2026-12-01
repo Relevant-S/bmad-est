@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "plan"
+when = "Price a Feature Inventory: quick go/no-go, presale or delivery estimate"
+not_when = "Raw documents (est-scope-extract first); re-pricing a what-if (Nadia)"
+writes = "{est_output_folder}/<project>/classification.json, estimate.json, .md, .csv, .xlsx, .html, estimate-brief.json; ledger entry"
+after = ["est-plan", "est-agent-estimator", "est-calibrate"]
