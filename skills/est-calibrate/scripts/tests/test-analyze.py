@@ -12,6 +12,7 @@ import importlib.util
 import sys
 import tempfile
 import json
+import os
 import shutil
 import subprocess
 import unittest
@@ -300,15 +301,29 @@ class TestReadiness(unittest.TestCase):
         self.assertIn("delivery_hours", an.readiness([])["advice"])
 
 
-BMAD_SCRIPTS = Path(__file__).resolve().parents[4] / "_bmad" / "scripts"
-# resolve_config.py imports config_utils as a sibling, so a fixture that copies only the one
-# file gets ModuleNotFoundError and an empty stdout — which is indistinguishable from "no
-# setting configured" unless the test looks.
-RESOLVER_FILES = ("resolve_config.py", "config_utils.py")
+def find_bmad_scripts():
+    """BMad v7's own scripts folder — the `bmad` skill's `scripts/`, which `bmad setup` copies to
+    `_bmad/scripts/`. The module repository no longer carries a BMad install, so the real
+    resolver comes from `BMAD_SCRIPTS_DIR`, or from a `bmad` skill installed above this checkout
+    or in the user's home. Without one these tests skip and say so; they never fall back to a stub.
+    """
+    env = os.environ.get("BMAD_SCRIPTS_DIR")
+    candidates = [Path(env)] if env else []
+    for base in Path(__file__).resolve().parents:
+        candidates += [base / ".claude" / "skills" / "bmad" / "scripts",
+                       base / ".agents" / "skills" / "bmad" / "scripts"]
+    candidates += [Path.home() / ".claude" / "skills" / "bmad" / "scripts",
+                   Path.home() / ".agents" / "skills" / "bmad" / "scripts"]
+    return next((c for c in candidates if (c / "resolve_config.py").is_file()), None)
 
 
+BMAD_SCRIPTS = find_bmad_scripts()
+
+
+@unittest.skipIf(BMAD_SCRIPTS is None, "no BMad v7 resolver found; set BMAD_SCRIPTS_DIR to the "
+                 "`bmad` skill's scripts/ folder")
 class ConfiguredThreshold(unittest.TestCase):
-    """est_min_calibration_samples was collected by est-setup and read by nothing.
+    """est_min_calibration_samples was seeded into the config and read by nothing.
 
     These tests copy in BMad's REAL resolver and write real TOML, because the first version
     of them stubbed it with a flat dict — which was the author's assumption about the output
@@ -322,8 +337,11 @@ class ConfiguredThreshold(unittest.TestCase):
         root = Path(tmp)
         scripts = root / "_bmad" / "scripts"
         scripts.mkdir(parents=True)
-        for name in RESOLVER_FILES:
-            shutil.copyfile(BMAD_SCRIPTS / name, scripts / name)
+        # resolve_config.py imports its siblings, so a fixture that copies only the one file
+        # gets ModuleNotFoundError and an empty stdout — indistinguishable from "no setting
+        # configured" unless the test looks. Copy the whole folder, as `bmad setup` does.
+        for path in BMAD_SCRIPTS.glob("*.py"):
+            shutil.copyfile(path, scripts / path.name)
         (root / "_bmad" / "config.toml").write_text(
             '[core]\nproject_name = "test"\n', encoding="utf-8")
         (root / "_bmad" / "custom").mkdir()

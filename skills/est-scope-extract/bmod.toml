@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "analyze"
+when = "Client documents (RFP, SOW, PRD, transcript, backlog workbook) to a cited Feature Inventory; validate or diff one"
+not_when = "Pricing (est-estimate); scope from conversation only (Nadia first)"
+writes = "{est_output_folder}/<project>/feature-inventory.json, .md, .csv, .xlsx, extraction-report.md, normalized/"
+after = ["est-architect", "est-estimate"]

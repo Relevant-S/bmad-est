@@ -38,7 +38,7 @@ Work through that list before going further. Where the answer is a commercial on
 
 1. `uv run scripts/inventory-check.py <workspace>/feature-inventory.merged.json --normalized <workspace>/normalized --manifest <workspace>/normalized/manifest-v2.json` — clean, or fix and repeat.
 2. `uv run scripts/inventory-diff.py <workspace>/feature-inventory.json <workspace>/feature-inventory.merged.json` — the `changed` array must contain only scope changes you can point at in the new sources.
-3. `uv run {project-root}/skills/est-estimate/scripts/classification-merge.py <workspace>/classification.json --old <workspace>/feature-inventory.json --new <workspace>/feature-inventory.merged.json` — `orphans` must come back **empty**. Anything listed is a judgement the re-extraction stranded; re-key or re-classify it before pricing.
+3. `uv run {skill-root}/../est-estimate/scripts/classification-merge.py <workspace>/classification.json --old <workspace>/feature-inventory.json --new <workspace>/feature-inventory.merged.json` — `orphans` must come back **empty**. Anything listed is a judgement the re-extraction stranded; re-key or re-classify it before pricing.
 
 Only once both pass, move the original to `feature-inventory.prev.json`, promote the merged file to `feature-inventory.json`, delete `.next.json`, and re-render. Then **delete `.prev.json` and `manifest-v2.json` before you finish**: the promotion is the point at which the update either worked or did not, and a workspace that keeps every previous generation stops being readable as a set of current artefacts. The inventory that was replaced is in git and in the memlog; a stale `.prev.json` is only ever mistaken for the live one. `check-outputs.py` names them if they survive.
 

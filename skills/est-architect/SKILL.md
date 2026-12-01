@@ -21,7 +21,7 @@ guess about it.
 
 - Bare paths and `{skill-root}` resolve from this skill's installed directory.
 - `{project-root}` → the project working directory.
-- `{output_folder}` → `core.output_folder` via `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}`, defaulting to `{project-root}/_bmad-output`. Config is TOML here, so reading `config.yaml` finds nothing and defaults silently.
+- `{output_folder}` → `core.output_folder` via `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}`, defaulting to `{project-root}/_bmad-output`.
 - `{estimates}` → `modules.est.est_output_folder` from the same resolved config, defaulting to `{output_folder}/estimates`.
 - `{workspace}` → `{estimates}/{project-slug}/`, the folder `est-scope-extract` created.
 - `{memory}` → `{project-root}/_bmad/memory/est/`, holding `architecture-model.json` and `architecture-preferences.md`.
@@ -88,7 +88,7 @@ discovering a constraint mid-run is how it gets applied inconsistently.
 | **Non-functional drivers** | from the inventory, then ask | Scale, latency, compliance regime, residency, offline, traffic shape. The inventory records scope, not NFRs, and a compliance regime nobody wrote a story for is what decides the shape of the whole design. |
 | **Hard constraints** | none | Separated from preferences deliberately: a preference lowers a score, a constraint removes an option. |
 
-Init `{workspace}/.memlog.md` if absent and append one `assumption` entry per input you had to
+Init `{workspace}/.memlog.md` if absent (`uv run {project-root}/_bmad/est/scripts/memlog.py init --path {workspace}/.memlog.md`) and append one `assumption` entry per input you had to
 default. Six months on, nobody will remember whether a residency requirement was stated or
 assumed.
 
@@ -150,7 +150,7 @@ Corrections come back as inputs, not as edits: `inputs.stack_choice`,
 labelled `(Recommended)`, the operator ticked it, and the log recorded them as operator
 corrections. Both facts were true and the record told only one of them.
 
-**Record every answer with `memlog.py append`**, never by appending to `.memlog.md` by hand and
+**Record every answer with `uv run {project-root}/_bmad/est/scripts/memlog.py append`**, never by appending to `.memlog.md` by hand and
 never by editing its `updated:` stamp. A log written with a shell heredoc and a hand-pinned
 timestamp is prose that looks like provenance: the same run left entries dated three hours
 before the files they cite.
@@ -215,7 +215,7 @@ reading before the first row is written.
 --costs {workspace}/costs.json -o {workspace}/architecture.md --csv {workspace}/cost-breakdown.csv`.
 
 **Then check the workspace holds what the module declares.**
-`uv run {skill-root}/../est-setup/scripts/check-outputs.py --skill est-architect --workspace {workspace}`.
+`uv run {project-root}/_bmad/est/scripts/check-outputs.py --skill est-architect --workspace {workspace}`.
 
 **`{workspace}` is the only location.** Everything this skill writes goes there and nowhere
 else. A run once copied six deliverables into a second presentation folder; the copy omitted the

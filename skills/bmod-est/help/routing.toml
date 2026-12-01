@@ -1,0 +1,121 @@
+[module]
+role = "Presale and delivery estimation for BMad-delivered projects: client documents -> traceable scope -> architecture and run cost -> ranged, role-split hours -> staffed plans -> calibration against delivered actuals."
+not_for = "Building the product (method), writing the PRD or architecture spine for delivery (method), rates, currency or margin (pricing stays with sales)."
+docs_url = "https://github.com/Relevant-S/bmad-est#readme"
+rules = [
+  "Run est-setup once after `bmad setup est` to seed _bmad/memory/est/ and provision the diagram renderer; est-architect refuses to run without it.",
+  "Inventory before estimate: never extract scope inline, route documents to est-scope-extract and review its coverage report first.",
+  "Architecture before estimate when stack or platform is still open; its output is evidence for the estimate, not a verdict.",
+  "Never overwrite _bmad/memory/est/cost-model.json; only est-calibrate or Nadia's curate path change it, logged and reversible.",
+  "Never re-price by hand arithmetic: what-ifs, cuts and budget fits go through Nadia (scenario.py).",
+  "Quick mode records no ledger entry and est-plan cannot read it; use presale for anything a client sees.",
+]
+
+[[routes]]
+kind = "entry"
+when = "est is configured but _bmad/memory/est/ is missing, or the diagram renderer was never proved"
+recommend = "est-setup"
+alt = ["bmad setup est (when modules.est is absent from the config)"]
+why = "Seeds the cost model, architecture model and company profile without overwriting, and installs and fixture-renders the pinned renderer."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "entry"
+when = "Client sent documents: RFP, SOW, PRD, call transcript, backlog workbook, email thread"
+recommend = "est-scope-extract"
+why = "Feature Inventory where every story cites the source sentence, plus what was deliberately not treated as scope."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "entry"
+when = "Go/no-go sizing: is this a 400-hour deal or a 4,000-hour one?"
+recommend = "est-estimate (--mode quick)"
+alt = ["est-scope-extract (first, when no inventory exists)"]
+why = "Totals and risk in minutes; deliberately records no ledger entry."
+topic = "est/fidelity-modes"
+
+[[routes]]
+kind = "entry"
+when = "Scope exists only in conversation, no document to extract from"
+recommend = "est-agent-estimator (intake)"
+why = "Nadia captures a citable transcript and hands it to est-scope-extract."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "state"
+when = "Feature inventory exists and is about to be priced, or was edited by hand"
+recommend = "est-scope-extract (validate)"
+why = "Re-verifies every quote, anchor and unreferenced passage against the sources before it feeds an estimate."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "state"
+when = "Inventory exists and the client sent a revised version (v2)"
+recommend = "est-scope-extract (update)"
+why = "Diffs the inventories so added scope becomes visible and priceable instead of absorbed silently."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "state"
+when = "Inventory exists, stack, build-vs-buy or platform still open"
+recommend = "est-architect"
+alt = ["est-estimate (when the stack is already settled)"]
+why = "Scores stack, sourcing and platform set, draws the infrastructure diagram, and prices run cost from vendor pages."
+topic = "est/architecture"
+
+[[routes]]
+kind = "state"
+when = "Inventory exists (architecture settled or not needed), no estimate yet"
+recommend = "est-estimate"
+why = "Classifies against worked exemplars, then prices a ranged, role-split estimate with a draft ledger entry."
+topic = "est/fidelity-modes"
+
+[[routes]]
+kind = "state"
+when = "Presale or delivery estimate exists; question is team, headcount, deadline or schedule"
+recommend = "est-plan"
+why = "Schedules the dependency graph, justifies headcount, and re-prices each option with its own Gantt."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "state"
+when = "An estimated project has been delivered and its real hours are known"
+recommend = "est-calibrate (record actuals)"
+why = "Attaches spent hours, scope delivered and excluded hours to the ledger entry; a project total is enough to start."
+topic = "est/calibration"
+
+[[routes]]
+kind = "state"
+when = "Ledger entries carry actuals, or one delivered BMad project exists with no ledger"
+recommend = "est-calibrate (calibrate)"
+why = "Backtested, human-approved, logged and reversible coefficient changes; most runs should propose nothing."
+topic = "est/calibration"
+
+[[routes]]
+kind = "state"
+when = "_bmad/memory/est/company-profile.md still has UNANSWERED sections"
+recommend = "est-agent-estimator (profile interview)"
+why = "Five minutes; until answered, team shape, stack, QA platform and engagement model are defaulted on every estimate."
+topic = "est/company-profile"
+
+[[routes]]
+kind = "intent"
+when = "How accurate are our estimates?"
+recommend = "est-calibrate (--report-only)"
+alt = ["est-agent-estimator (reads the latest accuracy brief)"]
+why = "Estimate-versus-actual over time, and which projects never came back with hours."
+topic = "est/calibration"
+
+[[routes]]
+kind = "intent"
+when = "Explain or defend a number, client says it is too expensive, what if we drop X, what fits in N hours, which deal first"
+recommend = "est-agent-estimator"
+why = "Decomposes any figure to its source sentence and re-prices through the engine, never by subtraction."
+topic = "est/pipeline"
+
+[[routes]]
+kind = "intent"
+when = "Project ran the v6 / 1.x est-setup (est settings in _bmad/custom/config.toml, rows in _bmad/_config/bmad-help.csv)"
+recommend = "bmad migrate est"
+why = "v6 custom-layer keys now override the v7 answers; the migration offers to move or delete them."
+topic = "est/upgrading-from-v6"

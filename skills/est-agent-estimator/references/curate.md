@@ -17,7 +17,7 @@ Route to the first door whenever it is available. Reach for the second when the 
 Preview first, always. It writes nothing and works unattended:
 
 ```
-uv run {project-root}/skills/est-calibrate/scripts/curate.py \
+uv run {skill-root}/../est-calibrate/scripts/curate.py \
   --cost-model {memory}/cost-model.json \
   --calibration-log {memory}/calibration-log.md \
   --ledger {memory}/ledger \

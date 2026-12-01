@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.11"
 # ///
 """Tests for the company-profile seed — the shape of the module's one prose input.
 
@@ -14,6 +14,7 @@ import importlib.util
 import json
 import re
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -112,9 +113,11 @@ class MatchesTheModel(unittest.TestCase):
             self.assertIn(str(int(spec["hours"]["likely"])), TEXT)
 
     def test_the_roles_match_the_configured_split(self):
-        module_yaml = (Path(__file__).resolve().parents[3]
-                       / "est-setup" / "assets" / "module.yaml").read_text(encoding="utf-8")
-        self.assertIn("architect,dev,devops,qa,ba,ux", module_yaml)
+        record = tomllib.loads((Path(__file__).resolve().parents[3]
+                                / "bmod-est" / "bmod.toml").read_text(encoding="utf-8"))
+        roles = next(q["default"] for q in record["bmod"]["config_questions"]
+                     if q["key"] == "est_roles")
+        self.assertEqual("architect,dev,devops,qa,ba,ux", roles)
         for role in ("architect", "dev", "devops", "qa", "ba", "ux"):
             self.assertIn(role, TEXT)
 
@@ -133,7 +136,7 @@ class Wiring(unittest.TestCase):
 
     def test_it_is_a_declared_output(self):
         manifest = (Path(__file__).resolve().parents[3]
-                    / "est-setup" / "assets" / "module-outputs.yaml").read_text(encoding="utf-8")
+                    / "bmod-est" / "scripts" / "module-outputs.yaml").read_text(encoding="utf-8")
         self.assertIn("{memory}/company-profile.md", manifest)
 
 

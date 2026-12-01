@@ -38,7 +38,7 @@ ever recorded it. What all three recorded is delivered time, and that is what th
 **Read the calibrated bands before you tag anything:**
 
 ```
-uv run {project-root}/skills/est-scope-extract/scripts/inventory-check.py --bands \
+uv run {skill-root}/../est-scope-extract/scripts/inventory-check.py --bands \
   --cost-model {project-root}/_bmad/memory/est/cost-model.json
 ```
 

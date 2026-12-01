@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-est"
+source = "github:Relevant-S/bmad-est/skills"
+
+[skill.help]
+phase = "plan"
+when = "Inventory exists and stack, build/adopt/buy or platform is open; run cost wanted"
+not_when = "No inventory yet (est-scope-extract); delivery architecture spine (method)"
+writes = "{est_output_folder}/<project>/architecture.json, .md, .png, diagram.json, costs.json"
+after = ["est-estimate"]

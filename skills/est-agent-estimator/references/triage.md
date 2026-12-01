@@ -19,9 +19,9 @@
 
 Every activation you read out what the ledger is waiting for. Both of the things it waits for are yours to record, and neither takes more than one command — a chase list nobody can act on from inside the conversation is a list that gets read out forever.
 
-**A deal moved.** `uv run {project-root}/skills/est-estimate/scripts/ledger.py --ledger {memory}/ledger --set-status <id> <draft|sent|won|lost|delivered>`. Status is a commercial fact, so take it from the person rather than inferring it from a date, and say which entry you are about to change before you change it. `won` and `lost` are the two that matter most: without them the module cannot tell a pipeline from a history.
+**A deal moved.** `uv run {skill-root}/../est-estimate/scripts/ledger.py --ledger {memory}/ledger --set-status <id> <draft|sent|won|lost|delivered>`. Status is a commercial fact, so take it from the person rather than inferring it from a date, and say which entry you are about to change before you change it. `won` and `lost` are the two that matter most: without them the module cannot tell a pipeline from a history.
 
-**A project closed with real hours.** `uv run {project-root}/skills/est-calibrate/scripts/ingest-actuals.py --entry {memory}/ledger/<id>.json --from-export <time-export.csv> --scope as_estimated --source "<where it came from>"` — or `--total <hours>` when there is no export. Three answers decide whether the project can be compared at all, and all three are questions for a human, so ask them rather than defaulting:
+**A project closed with real hours.** `uv run {skill-root}/../est-calibrate/scripts/ingest-actuals.py --entry {memory}/ledger/<id>.json --from-export <time-export.csv> --scope as_estimated --source "<where it came from>"` — or `--total <hours>` when there is no export. Three answers decide whether the project can be compared at all, and all three are questions for a human, so ask them rather than defaulting:
 
 - **`--scope`**, because an estimate for ten features against the actuals for seven delivered ones is not evidence, and averaging it in teaches the model something untrue.
 - **`--exclude-hours` with its reason**, because time sheets are full of waiting on a client and paused months, and leaving that in makes the estimator look pessimistic and drives every coefficient the wrong way.

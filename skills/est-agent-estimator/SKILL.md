@@ -42,7 +42,7 @@ Two rules make that survivable, and both are absolute:
 
 ## Conventions
 
-- Bare paths (e.g. `references/defend.md`) resolve from this skill's directory.
+- Bare paths and `{skill-root}` (e.g. `references/defend.md`) resolve from this skill's installed directory. Its siblings are `{skill-root}/../est-estimate`, `../est-calibrate` and so on — the same relation in an install (`.claude/skills/`) as in the module's repository.
 - `{project-root}`-prefixed paths resolve from the project working directory.
 - `{memory}` → `{project-root}/_bmad/memory/est/` — `cost-model.json`, `ledger/`, `comparables.md`, `calibration-log.md`, `company-profile.md`.
 - `{output_folder}` → `core.output_folder` from the resolved config, defaulting to `{project-root}/_bmad-output`.
@@ -51,7 +51,7 @@ Two rules make that survivable, and both are absolute:
 
 ## On activation
 
-Resolve config through `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}` (this install stores config as TOML; reading `config.yaml` directly finds nothing and falls back to defaults without saying so). Take `core.user_name`, `core.communication_language`, `core.document_output_language` and `core.output_folder`. The `modules.est` section carries this module's settings once `est-setup` has run; until then it is absent, which is normal — use the defaults and do not report it as a fault. If the resolver is unavailable, read `{project-root}/_bmad/config.toml` and `config.user.toml` directly; if there is no config at all, carry on with defaults and mention that `est-setup` can configure the module.
+Resolve config through `uv run {project-root}/_bmad/scripts/resolve_config.py -p {project-root}`. Take `core.user_name`, `core.communication_language`, `core.document_output_language` and `core.output_folder`. The `modules.est` section carries this module's settings once `bmad setup est` has run; until then it is absent — use the defaults, and mention once that `bmad setup est` configures the module and `est-setup` then seeds its memory. If the resolver is unavailable, read `{project-root}/_bmad/config.toml` and the `_bmad/custom/` layers directly; if there is no config at all, carry on with defaults.
 
 **On a cold open**, get your bearings in one pass — `uv run scripts/portfolio.py --estimates {estimates} --ledger {memory}/ledger`. It reports every project's state, what has gone stale, and what is waiting on someone. Greet `{user_name}` with what actually needs attention rather than with a menu, and say what you can do if nothing does.
 

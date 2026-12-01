@@ -110,72 +110,59 @@ The loop at the bottom is the point: every delivered project makes the next esti
 
 ## Install
 
-This is a **BMad module**, so it installs through the BMad installer into a BMad project.
+This is a **BMad v7 module**: a set of skills plus a module record (`skills/bmod-est/`) that the BMad Agent reads for setup, help, the tour and update checks.
+
+**1. Install BMad v7** in the project, if it is not there yet:
 
 ```bash
-npx bmad-method install
+npx skills add bmad-code-org/BMAD-METHOD --skill '*'
 ```
 
-Answer the prompts as usual, and when it asks:
+**2. Add this module's skills:**
 
-```
-Do you want to install custom or community modules (Git URL or local path)?
-> Yes
-
-Git URL or local path:
-> https://github.com/Relevant-S/bmad-est
+```bash
+npx skills add Relevant-S/bmad-est --skill '*'
 ```
 
-The installer clones the repo, reads `.claude-plugin/marketplace.json`, and offers:
+**3. Set it up through the BMad Agent:**
 
 ```
-  BMad Delivery Estimator v1.0.0
-  Turns any project input — transcript, PRD, SOW, RFP or backlog workbook,
-  in any format or language — into a traceable scope inventory and a
-  defensible, ranged hour estimate for delivery with the BMad method.
-
-Select modules to install:
-  ◉ BMad Delivery Estimator v1.0.0 (5 skills)
+bmad setup est
 ```
 
-Tick it and finish the install. The installer writes the module's settings into `_bmad/config.toml`, merges its capabilities into the help catalog, and registers Nadia in the agent roster.
+It asks seven questions (where estimates go, default depth, assumed team profile, house platforms, output formats, roles, and the Chromium path, which is personal and lands in the gitignored `_bmad/custom/config.user.toml`), writes the answers to `[modules.est]` in `_bmad/config.toml`, seeds six typed defaults, and copies the shared output checker to `_bmad/est/scripts/`. Change an answer later with `bmad setup est` again; override a default in `_bmad/custom/config.toml`.
 
-Then, in your project:
+**4. Run `est-setup` once:**
 
 ```
 run est-setup
 ```
 
-The installer registers the module; `est-setup` prepares what the module *runs on* — it scaffolds the shared memory at `_bmad/memory/est/`, seeds `cost-model.json` from the versioned default, creates the ledger and the files calibration appends to, and reports which document converters are missing. It also re-writes your settings into `_bmad/custom/config.toml`, the layer the installer never regenerates, so a later reinstall can't reset them.
-
-It is safe to run again at any time — every write is anti-zombie, and it will never overwrite a `cost-model.json` that already exists, because that file becomes yours the moment calibration touches it.
+`bmad setup` cannot do this part: it scaffolds the shared memory at `_bmad/memory/est/`, seeds `cost-model.json`, the architecture model and preferences and the company profile, but only if absent, because each becomes yours the moment it exists. It also reports which document converters are missing, and installs the pinned diagram renderer and proves it by rendering a fixture. It is safe to run again at any time.
 
 **Two things setup can't do, and both matter more than any setting:**
 
-1. **Run the company profile interview.** Ask Nadia. Five minutes, and it stops your estimates being priced against industry averages instead of your teams. Generic coefficients on the first number is the fastest way to lose trust in the tool.
-2. **Calibrate.** The seed cost model is `UNCALIBRATED`: the *shape* of an estimate is defensible on day one, the absolute hours are a reasoned hypothesis until real actuals have moved them.
+1. **Run the company profile interview.** Ask Nadia. Five minutes, and it stops your estimates being priced against industry averages instead of your teams.
+2. **Calibrate.** Record real hours as projects close; the shipped coefficients are fitted to someone else's delivered projects, not yours.
 
 ### Installing from a local clone
 
-Useful when you're changing the module and want the changes live in a project:
-
 ```bash
 git clone https://github.com/Relevant-S/bmad-est.git
-npx bmad-method install     # answer the Git-URL prompt with /path/to/bmad-est
+npx skills add /path/to/bmad-est --skill '*'
 ```
 
-A local source points at the directory directly, so your edits take effect on the next reinstall rather than needing a push.
+Then `bmad setup est` as above. Re-run the `npx skills add` after editing to refresh the project's copy.
 
-### Also installable as a Claude Code plugin
+### Upgrading from v6 / 1.x
 
-The same manifest works with Claude Code's plugin system, if you want the skills without the BMad module registration:
+1.x was a BMad v6 module: `est-setup` asked the settings itself, wrote them to `_bmad/custom/config.toml` and registered rows in `_bmad/_config/bmad-help.csv`, and it was installed with `npx bmad-method install` or as a Claude Code plugin. In 2.0.0:
 
-```bash
-claude plugin marketplace add Relevant-S/bmad-est
-claude plugin install bmad-est@bmad-est
-```
+- Install with `npx skills add` as above, and uninstall the `bmad-est` Claude Code plugin if you used it. BMad v7 does not scan plugin folders, so `bmad setup est` cannot see a plugin copy.
+- Run `bmad setup est`, then **`bmad migrate est`**. The old est keys in `_bmad/custom/config.toml` *override* the new answers, so the migration offers to move or delete them. `bmad setup`'s v6 cleanup removes the stale `_bmad/_config/` catalogue.
+- Run `est-setup` once. Nothing under `_bmad/memory/est/` changes: your cost model, ledger and company profile carry over as they are.
 
-Note this route installs the *skills* but does not run `est-setup`, so BMad config and the shared memory at `_bmad/memory/est/` still need `run est-setup` before your first estimate.
+The `est` help topic `upgrading-from-v6` has the full mapping.
 
 ---
 
@@ -225,7 +212,7 @@ Then ask her things a spreadsheet can't answer:
 | **est-plan** | *"what team do we need"* / *"how long with three devs"* | Staffed delivery options, each with its own estimate, a justified headcount and a Gantt in the same workbook |
 | **est-agent-estimator** (Nadia) | *"talk to Nadia"* | Explanation, defence, what-ifs, cut lines, portfolio triage, cost-model curation |
 | **est-calibrate** | *"how accurate are our estimates?"* | Accuracy report; backtested, human-approved coefficient changes — or an anchor fitted to one delivered project |
-| **est-setup** | *"install the estimator"* | Config, seeded memory, registered capabilities |
+| **est-setup** | *"run est-setup"* (after `bmad setup est`) | Seeded memory, converter check, a proved diagram renderer |
 
 Every skill runs standalone and headless (`-H`) except Nadia — batch twenty presale extractions overnight, and let a human triage the ones that need attention in the morning.
 
@@ -246,7 +233,7 @@ Plans carry **relative weeks, never dates**. Week 1 is whenever you start.
 ## Where things live
 
 ```
-_bmad/memory/est/               ← shared by all five skills
+_bmad/memory/est/               ← shared by every est skill
 ├── cost-model.json             ← your coefficients. Every one carries a `why`.
 ├── company-profile.md          ← your teams, stacks, QA setup — four coefficients hang on it
 ├── comparables.md              ← past projects: estimated vs actual
@@ -276,7 +263,7 @@ the sentence that stated it. The inventory is meant to be read *instead of* the 
 document, not as an index into it — so a row carries the client's own sentence, not a
 pointer to where the sentence lives.
 
-**The set of output files is declared, not emergent.** `skills/est-setup/assets/module-outputs.yaml` names every path each skill writes and the condition under which the optional ones appear; `check-outputs.py` reports anything missing or undeclared. A folder nobody can read as a set of *current* artefacts is how a leftover from an interrupted run ends up quoted at a client.
+**The set of output files is declared, not emergent.** `skills/bmod-est/scripts/module-outputs.yaml` (installed to `_bmad/est/scripts/`) names every path each skill writes and the condition under which the optional ones appear; `check-outputs.py` reports anything missing or undeclared. A folder nobody can read as a set of *current* artefacts is how a leftover from an interrupted run ends up quoted at a client.
 
 **The cost model is a data file, not code.** Open it, read it, argue with it. There is no coefficient in this module that a human can't interrogate — and the two ways to change it (`est-calibrate` for evidence, `curate.py` for judgement) both back up, log, and stay reversible.
 
@@ -284,23 +271,23 @@ pointer to where the sentence lives.
 
 ## Configuration
 
-Thirteen settings, written by `est-setup` to `_bmad/custom/config.toml`:
+Thirteen settings under `modules.est`. Seven are asked by `bmad setup est`; six are typed defaults it seeds silently, overridable in `_bmad/custom/config.toml`.
 
-| Setting | Default | What it does |
-|---|---|---|
-| `est_output_folder` | `{project-root}/_bmad-output/estimates` | The root of every project workspace — move it and the skills follow |
-| `est_default_fidelity` | `presale` | `quick` for a go/no-go, `delivery` for scope inside a running project |
-| `est_default_team_profile` | `balanced` | Assumed when nobody knows who'll do the work |
-| `est_output_formats` | `md,csv,xlsx,html,brief` | What gets rendered — a comma string, because arrays concatenate across config layers. `xlsx` needs openpyxl, which `uv run` provisions; without it the workbook is skipped with a note |
-| `est_show_manual_baseline` | `false` | Internal pre-BMad comparison; usually off for client output |
-| `est_report_calendar_duration` | `true` | Derived elapsed weeks, always secondary to hours |
-| `est_roles` | `architect, dev, devops, qa, ba, ux` | No PM — the Architect absorbs it during planning, and appears only on project-level work |
-| `est_min_calibration_samples` | `3` | Delivered projects before a pattern beats a weak signal |
-| `est_sprint_length_days` | `10` | For delivery-mode capacity fitting |
-| `est_knowledge_pack_source` | *(blank)* | Shared cost model location; blank = local only |
-| `est_house_platform` | `aws` | Platforms you already run, as a **tiebreak weight** for `est-architect` — never a gate. It cannot make a non-viable platform set viable, and when it decides a close call the report says that is why |
-| `est_diagram_renderer` | `eraser` | Eraser's own MIT-licensed renderer, pinned. The infrastructure diagram is a *required* output, so `est-setup` installs it and proves it by rendering a fixture |
-| `est_chromium_path` | *(blank)* | Chromium for diagram rendering; blank auto-detects |
+| Setting | Default | How it is set | What it does |
+|---|---|---|---|
+| `est_output_folder` | `{project-root}/_bmad-output/estimates` | asked | The root of every project workspace; move it and the skills follow |
+| `est_default_fidelity` | `presale` | asked | `quick` for a go/no-go, `delivery` for scope inside a running project |
+| `est_default_team_profile` | `balanced` | asked | Assumed when nobody knows who'll do the work |
+| `est_house_platform` | `aws` | asked | Platforms you already run, as a **tiebreak weight** for `est-architect`, never a gate |
+| `est_output_formats` | `md,csv,xlsx,html,brief` | asked | What gets rendered; a comma string, because arrays concatenate across config layers |
+| `est_roles` | `architect,dev,devops,qa,ba,ux` | asked | No PM: the Architect absorbs it during planning, and appears only on project-level work |
+| `est_chromium_path` | *(blank)* | asked, **personal** | Chromium for diagram rendering; blank auto-detects |
+| `est_show_manual_baseline` | `false` | default | Internal pre-BMad comparison; usually off for client output |
+| `est_report_calendar_duration` | `true` | default | Derived elapsed weeks, always secondary to hours |
+| `est_min_calibration_samples` | `3` | default | Delivered projects before a pattern beats a weak signal |
+| `est_sprint_length_days` | `10` | default | For delivery-mode capacity fitting |
+| `est_diagram_renderer` | `eraser` | default | Eraser's own MIT-licensed renderer, pinned and proved by `est-setup` |
+| `est_knowledge_pack_source` | *(blank)* | default | Shared cost model location; blank = local only |
 
 **No rates, no currency, no margin.** The module outputs hours split by role and nothing more. Pricing stays with your sales team.
 
@@ -308,53 +295,21 @@ Thirteen settings, written by `est-setup` to `_bmad/custom/config.toml`:
 
 ## The company profile
 
-Thirteen settings above, and then one file that matters more than all of them: `_bmad/memory/est/company-profile.md`.
+One file matters more than every setting above: `_bmad/memory/est/company-profile.md`. Some of the cost model's coefficients are a choice between variants (team seniority, BMad adoption depth, stack, QA capability, engagement model), and every estimate makes those choices whether or not anybody decided them. The defaults are not neutral: with mobile QA through the MCP server, an unanswered profile overstates your own mobile estimates threefold.
 
-**Why it exists.** Most of the cost model is the same for everyone — what a story costs by hand, how much BMad compresses it, how hard a payments feature is to review. But four of its coefficients are not one number, they are a **choice between variants**, and the model cannot know which applies to you. Every estimate makes those four choices whether or not anybody decided them.
-
-| What it settles | What changes |
-|---|---|
-| **Team shape and seniority** | Specification, review and rework: `senior-heavy` ×0.8 / ×0.8 / ×0.7 against `junior-heavy` ×1.3 / ×1.4 / ×1.6. Build hours are untouched — the agent writes the code either way, so the whole seniority gap lands in the judgement work |
-| **BMad adoption depth, per team** | A `new-to-bmad` modifier: ×1.2 spec, ×1.2 review, ×1.5 rework. Recorded per team because it is **meant to decay** — once a team's actuals stop showing the penalty, calibration retires it for that team |
-| **Dominant stacks** | Which standing work applies. `mobile_plus_backend` adds ~30 h of release process; `multi_service` adds ~32 h of integration environment. Wrong stack and work every project of that shape pays is simply absent |
-| **QA capability** | A share of the story-work total: web 9.5%, mobile manual 23.8%, **mobile through the MCP server 7.9%** |
-| **Engagement model** | Overhead, in hours per person per week rather than a share of scope: `low_touch` 2.0, `standard` 3.5, `high_touch` 5.0+. It follows the calendar, so on a six-month build it is not a rounding difference |
-
-**The defaults are not neutral.** The industry default for mobile QA is 7.5% of baseline. If your mobile testing runs through the MCP server the real figure is 2.5% — so an unanswered profile overstates your own mobile estimates threefold, and you lose work on a number that was never true. That is the case for filling it in that has nothing to do with tidiness.
-
-**What it is.** Prose, not config. Nothing parses it. `est-setup` seeds it with every section marked `UNANSWERED` and the coefficient each one selects printed beside it, so the questions are on the page rather than in someone's head. `est-estimate` reads it to settle those four inputs, and `est-calibrate` reads it to judge whether a team's learning-curve modifier has done its job.
-
-**A seeded profile is not a written one.** While a section still says `UNANSWERED`, that input is defaulted — the estimate is still produced, and `est-estimate` logs each assumption to the workspace memlog, so nothing is silently decided. But an assumption nobody made is a weak answer to *"how did you arrive at this?"*
-
-```
-/est-agent-estimator          # Nadia runs the interview — about five minutes
-```
-
-Or open the file and write it yourself. It is yours to edit, and rates and commercials do not belong in it — delivered-hours anchors from past projects go in `comparables.md` with their source.
+`est-setup` seeds it with every section `UNANSWERED`; Nadia runs the five-minute interview (`/est-agent-estimator`), or edit it yourself. The `est` help topic `company-profile` has the variant table and what each one moves.
 
 ---
 
 ## Getting it to compound
 
-Everything else in this module is worth less than this: **when a project closes, record its actual hours.**
-
-```
-record actuals for EST-20260907-acme-portal
-```
-
-Three fields decide whether a project can be compared at all, and all three are questions for a human:
-
-- **Scope delivered** — an estimate for ten features against actuals for seven delivered ones isn't evidence, and averaging it in teaches the model something untrue.
-- **Excluded hours, with a reason** — time sheets are full of waiting on clients and paused months. Leaving that in makes the estimator look pessimistic and drives every coefficient the wrong way.
-- **Confidence** — a PM's recollection shouldn't move a coefficient as hard as a time-tracking export.
-
-A single project total with those three fields is enough to start calibrating band width and overall sizing. Per-feature hours unlock review tier and compressibility — the module's core IP — but the ask is deliberately small, because a calibrator that demands story-level time tracking never gets run.
+Everything else in this module is worth less than this: **when a project closes, record its actual hours** (`record actuals for EST-20260907-acme-portal`). Scope delivered, excluded hours with a reason, and confidence are the three fields that decide whether a project can be compared at all; a project total with those three is enough to start. The `est` help topic `calibration` covers recording, calibrating and reading what the model says about itself.
 
 ---
 
 ## Requirements
 
-- **A BMad project.** The module reads BMad's config resolver and writes into its help catalog.
+- **A BMad v7 project** with the `bmad` skill (core-tools 7.0.0 or newer). The skills read config through `_bmad/scripts/resolve_config.py`.
 - **Python 3.11+** and [`uv`](https://docs.astral.sh/uv/). Most scripts are stdlib-only; `uv run` handles the rest.
 - **Node 22.12+ and a Chromium-family browser**, for `est-architect` only — and **not optional there**: the infrastructure diagram is a required output, so `est-setup` installs the pinned renderer and proves it by rendering a fixture, and `est-architect` refuses to run without it. Neither is bundled. The other six skills do not touch them.
 - **`pdftotext`** (poppler), optional. Everything else the converter needs — `openpyxl`, `python-docx`, `pypdf`, `python-pptx` — is declared inline in the script, so `uv run` fetches it; there is nothing to install by hand. Without `pdftotext` a PDF falls to `pypdf` and loses the layout that makes a page citation locatable; without either, extraction reads the original natively, which is slower and loses spreadsheet row anchors. `est-setup` checks what's present.
@@ -364,12 +319,15 @@ A single project total with those three fields is enough to start calibrating ba
 ## Development
 
 ```bash
-# All suites (1,108 tests). Run through uv: est-setup's config tests need Python
-# 3.11 for tomllib, the same requirement BMad's own config resolver carries, and
+# All suites. Run through uv: the record tests need Python 3.11 for tomllib, the
+# same requirement BMad's own scripts carry, and
 # openpyxl for the workbook suites — without it they skip rather than fail, which
 # is how the xlsx tests once went a release without running.
 # -B matters too: macOS Python caches bytecode centrally, where a same-length
 # edit within one second can defeat cache invalidation and run stale code.
+# The resolver and schema tests use BMad's real scripts: point BMAD_SCRIPTS_DIR at a
+# v7 `bmad` skill's scripts/ folder, or they skip and say so.
+export BMAD_SCRIPTS_DIR=/path/to/.claude/skills/bmad/scripts
 for d in skills/*/scripts/tests; do
   for f in "$d"/test-*.py; do
     (cd "$d" && uv run --python 3.11 --with pyyaml --with openpyxl python -B "$(basename "$f")")
@@ -396,7 +354,7 @@ uv run skills/est-plan/evals/run-cases.py
 
 # Every file the module writes is declared. This names anything missing from a
 # workspace, or present in it that nothing declared.
-uv run skills/est-setup/scripts/check-outputs.py --skill est-estimate --workspace <dir>
+uv run skills/bmod-est/scripts/check-outputs.py --skill est-estimate --workspace <dir>
 
 # A cost model from before schema 2.0 prices overhead as a share of scope and has no
 # surfaces. This converts it, keeping every calibrated value it can and saying plainly
@@ -404,7 +362,7 @@ uv run skills/est-setup/scripts/check-outputs.py --skill est-estimate --workspac
 uv run skills/est-estimate/scripts/migrate-cost-model.py _bmad/memory/est/cost-model.json --in-place
 ```
 
-Design notes, the full cost model specification, and the build history live in [`skills/reports/estimation-module-plan.md`](skills/reports/estimation-module-plan.md).
+Design notes, the full cost model specification, and the build history live in [`docs/reports/estimation-module-plan.md`](docs/reports/estimation-module-plan.md).
 
 ---
 
